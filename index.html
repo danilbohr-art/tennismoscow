@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Бронирование теннисных кортов</title>
+  <meta name="description" content="Онлайн-бронирование теннисных кортов: выберите дату, корт и время.">
+  <meta name="theme-color" content="#1f4f39">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23d8e552%27/%3E%3Cpath d=%27M5 9c6 3 6 11 0 14M27 9c-6 3-6 11 0 14%27 stroke=%27%231f4f39%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+:root{
+  --bg:#f2f6f0; --surface:#fff; --ink:#16251d; --muted:#586a60; --line:#d9e3d9;
+  --g900:#173d2c; --g800:#1f4f39; --g700:#2c6a4c; --g600:#3a7e5c; --g100:#e1eee5; --g50:#eef5ee;
+  --lime:#d8e552; --busy-bg:#eceeec; --busy-ink:#8c968f;
+  --danger:#a83a32; --danger-bg:#fbeceb; --warn:#8a5a00; --warn-bg:#fdf3dc;
+  --r:14px; --r-sm:10px; --shadow:0 1px 2px rgba(23,61,44,.06),0 8px 24px rgba(23,61,44,.07);
+  --font:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Playfair Display',Georgia,serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--g600);outline-offset:2px}
+.boot{padding:48px 20px;text-align:center;color:var(--muted)}
+
+/* Hero */
+.hero{position:relative;background:var(--g800);color:#fff;overflow:hidden}
+.hero svg.lines{position:absolute;inset:0;width:100%;height:100%;opacity:.14;pointer-events:none}
+.hero-in{position:relative;max-width:1040px;margin:0 auto;padding:28px 20px 56px}
+.brand{font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:#cfe3d6;display:flex;align-items:center;gap:10px}
+.ball{width:14px;height:14px;border-radius:50%;background:var(--lime);display:inline-block;box-shadow:inset -2px -2px 0 rgba(0,0,0,.12)}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,6vw,44px);line-height:1.12;margin-top:22px;max-width:16em;text-wrap:balance}
+.hero p.sub{margin-top:12px;color:#d6e7dc;max-width:34em}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;padding:0;list-style:none;font-size:14px;color:#e7f1ea}
+.facts li{display:flex;align-items:center;gap:8px}
+.facts li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--lime)}
+
+/* Layout */
+.wrap{max-width:1040px;margin:-28px auto 0;padding:0 16px 140px;position:relative}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px 18px;margin-bottom:16px}
+.step-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step-n{width:26px;height:26px;border-radius:50%;background:var(--g100);color:var(--g800);font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+.step-h h2{font-size:18px;font-weight:600}
+.step-h .aside{margin-left:auto;color:var(--muted);font-size:14px}
+
+/* Dates */
+.dates{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.date{flex:none;width:62px;padding:9px 0 10px;border:1.5px solid var(--line);background:#fff;border-radius:12px;text-align:center;scroll-snap-align:start;transition:background .15s,border-color .15s,color .15s}
+.date .dow{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.date .dn{display:block;font-size:20px;font-weight:600;line-height:1.2}
+.date .mo{display:block;font-size:12px;color:var(--muted)}
+.date:hover{border-color:var(--g600)}
+.date[aria-pressed="true"]{background:var(--g700);border-color:var(--g700);color:#fff}
+.date[aria-pressed="true"] .dow,.date[aria-pressed="true"] .mo{color:#dcebe1}
+.date.we .dow{color:var(--g700);font-weight:600}
+.date.we[aria-pressed="true"] .dow{color:#fff}
+.datepick{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px;color:var(--muted)}
+.datepick input{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-height:40px}
+
+/* Courts */
+.courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.court{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;transition:border-color .15s,background .15s,box-shadow .15s;position:relative}
+.court:hover{border-color:var(--g600)}
+.court .cn{font-weight:600;font-size:16px;display:block}
+.court .ck{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.court .cp{display:block;font-size:13px;margin-top:8px;color:var(--g800);font-weight:500}
+.court[aria-pressed="true"]{border-color:var(--g700);background:var(--g50);box-shadow:inset 0 0 0 1.5px var(--g700)}
+.court[aria-pressed="true"]::after{content:"";position:absolute;right:12px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--lime);border:2px solid var(--g700)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--g100);color:var(--g800);margin-top:6px}
+.tag.tr{background:#f3efdb;color:#6b5a14}
+
+/* Slots */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:-4px 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--line);background:#fff}
+.legend i.sel{background:var(--g700);border-color:var(--g700)}
+.legend i.busy{background:var(--busy-bg);border-color:var(--busy-bg)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.slot{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 6px 8px;text-align:center;transition:background .12s,border-color .12s,color .12s}
+.slot .t{display:block;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.slot .p{display:block;font-size:13px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+.slot:hover:not(:disabled):not([aria-pressed="true"]){border-color:var(--g600);background:var(--g50)}
+.slot[aria-pressed="true"]{background:var(--g700);border-color:var(--g700);color:#fff}
+.slot[aria-pressed="true"] .p{color:#dcebe1}
+.slot:disabled{background:var(--busy-bg);border-color:var(--busy-bg);color:var(--busy-ink);cursor:not-allowed}
+.slot:disabled .p{color:var(--busy-ink)}
+.slot.busy .t{text-decoration:line-through;text-decoration-thickness:1px}
+.empty{padding:22px 12px;text-align:center;color:var(--muted);background:var(--g50);border-radius:12px;border:1.5px dashed var(--line)}
+.skeleton{height:56px;border-radius:11px;background:linear-gradient(90deg,#eaf0ea 25%,#f5f8f5 50%,#eaf0ea 75%);background-size:200% 100%;animation:sh 1.2s infinite linear}
+@keyframes sh{to{background-position:-200% 0}}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* Summary bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(23,61,44,.1);transform:translateY(110%);transition:transform .25s ease}
+.bar.on{transform:none}
+.bar-in{max-width:1040px;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px}
+.bar-t{min-width:0;flex:1}
+.bar-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-t span{font-size:13px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-sum{font-weight:700;font-size:18px;white-space:nowrap}
+
+/* Buttons */
+.btn{border:0;border-radius:12px;background:var(--g700);color:#fff;font-weight:600;padding:13px 20px;min-height:48px;transition:background .15s;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--g800)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--g800);border:1.5px solid var(--line)}
+.btn.ghost:hover:not(:disabled){background:var(--g50);border-color:var(--g600)}
+.btn.danger{background:var(--danger)}
+.btn.danger:hover:not(:disabled){background:#8c2f28}
+.btn.sm{min-height:38px;padding:7px 14px;font-size:14px;border-radius:10px}
+.link{background:none;border:0;color:var(--g700);text-decoration:underline;padding:4px;font-size:14px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(14,32,23,.5);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.sheet{background:#fff;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease}
+@media(min-width:600px){.overlay{align-items:center}.sheet{border-radius:20px}}
+.sheet-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.sheet-h h2{font-size:20px;font-weight:600;flex:1}
+.x{border:0;background:var(--g50);width:38px;height:38px;border-radius:50%;font-size:20px;line-height:1;color:var(--muted)}
+.x:hover{background:var(--g100)}
+.sum{background:var(--g50);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+.sum .row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.sum .row span:first-child{color:var(--muted)}
+.sum .row.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:9px;font-weight:700;font-size:17px}
+.sum .row.tot span:first-child{color:var(--ink)}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:500;font-size:14px;margin-bottom:5px}
+.field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=password],.field input[type=date],.field input[type=search]{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;min-height:48px;background:#fff}
+.field input:focus{outline:none;border-color:var(--g700);box-shadow:0 0 0 3px rgba(44,106,76,.18)}
+.field.err input{border-color:var(--danger)}
+.msg{font-size:13px;color:var(--danger);margin-top:5px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin:4px 0 16px}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--g700);flex:none}
+.alert{border-radius:11px;padding:11px 13px;font-size:14px;margin-bottom:14px}
+.alert.err{background:var(--danger-bg);color:#7d2a24}
+.alert.warn{background:var(--warn-bg);color:var(--warn)}
+.alert.ok{background:var(--g100);color:var(--g900)}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--warn-bg);color:var(--warn);border-radius:11px;padding:10px 13px;font-size:14px;margin-bottom:14px}
+.timer b{font-variant-numeric:tabular-nums;font-size:18px}
+.actions{display:flex;gap:10px;flex-direction:column}
+.actions .btn{width:100%}
+.done{text-align:center;padding:6px 0 4px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:var(--g100);display:grid;place-items:center;margin:0 auto 14px}
+.done h2{font-size:22px;margin-bottom:6px}
+.done p{color:var(--muted);margin-bottom:16px}
+.done .sum{text-align:left}
+
+/* Footer */
+.foot{max-width:1040px;margin:0 auto;padding:0 20px 28px;display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.foot a{color:var(--muted)}
+
+/* Admin */
+.adm{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+.adm-top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.adm-top h1{font-size:22px;font-weight:600;flex:1;min-width:200px}
+.login{max-width:380px;margin:48px auto}
+.login h1{font-size:22px;margin-bottom:6px}
+.login p{color:var(--muted);margin-bottom:16px;font-size:14px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:14px;min-height:38px}
+.chip[aria-pressed="true"]{background:var(--g700);border-color:var(--g700);color:#fff}
+.filters input[type=search],.filters input[type=date]{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;min-height:38px;background:#fff}
+.filters input[type=search]{flex:1;min-width:160px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:130px}
+.stat span{display:block;font-size:13px;color:var(--muted)}
+.stat b{font-size:20px;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+.tbl th{text-align:left;font-weight:600;font-size:13px;color:var(--muted);background:var(--g50);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.badge.paid{background:var(--g100);color:var(--g900)}
+.badge.pending{background:var(--warn-bg);color:var(--warn)}
+.badge.cancelled{background:#eceeec;color:#5c665f}
+.cards{display:none}
+.bk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.bk-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bk-top b{font-size:16px}
+.bk p{color:var(--muted);font-size:14px;margin-top:3px}
+.bk .bk-act{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+.bk a{color:var(--g700)}
+td a{color:var(--g700)}
+.dayh{font-weight:600;margin:18px 0 8px;color:var(--g800);font-size:15px}
+@media(max-width:700px){
+  .tbl{display:none}.cards{display:block}
+  .hero-in{padding-bottom:50px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Заявка на аренду, информация, вкладки админки */
+.lease-cta{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;background:var(--g50)}
+.lease-cta h2{font-size:18px;font-weight:600}
+.lease-cta p{color:var(--muted);font-size:14px;margin-top:4px;max-width:34em}
+.lease-cta .btn{white-space:normal;text-align:center}
+@media(max-width:600px){.lease-cta .btn{width:100%}}
+.fs{border:0;padding:0;margin:0 0 14px;min-width:0}
+.fs legend{font-weight:500;font-size:14px;padding:0;margin-bottom:6px}
+.fs .hint{font-size:13px;color:var(--muted);margin-top:6px}
+.fs.err .msg{margin-top:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative;display:inline-flex}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;display:inline-flex;align-items:center;transition:background .15s,border-color .15s}
+.opt input:checked + span{background:var(--g700);border-color:var(--g700);color:#fff}
+.opt input:focus-visible + span{outline:3px solid var(--g600);outline-offset:2px}
+.opt:hover span{border-color:var(--g600)}
+.info h2{font-size:20px;font-weight:600;margin-bottom:6px}
+.info h3{font-size:16px;font-weight:600;margin:24px 0 8px;color:var(--g800)}
+.info p{font-size:15px;color:var(--ink);margin:8px 0}
+.info p.cap{color:var(--muted);font-size:14px;margin:10px 0 6px;font-weight:500}
+.info p.cap2{font-weight:600;font-size:15px;margin:14px 0 6px}
+.info .ul{margin:6px 0;padding-left:20px;font-size:15px}
+.info .ul li{margin:3px 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:6px 0 4px}
+.it{width:100%;border-collapse:collapse;font-size:14px;min-width:0}
+.it th{background:var(--g50);text-align:left;font-weight:600;padding:9px 12px;color:var(--g900);border-bottom:1px solid var(--line)}
+.it td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.it tr:last-child td{border-bottom:0}
+.it .num,.it th:last-child{text-align:right;white-space:nowrap}
+.tabs{display:flex;gap:6px;margin:4px 0 14px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;padding:10px 14px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;gap:8px;align-items:center}
+.tab[aria-selected="true"]{color:var(--g800);border-bottom-color:var(--g700)}
+.cnt{background:var(--lime);color:var(--g900);border-radius:99px;font-size:12px;font-weight:700;padding:1px 8px}
+.leases{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.leases .bk{margin:0}
+.it small{color:var(--muted);font-size:13px}
+
+/* Авторизация, профиль и «Мои брони» */
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.auth-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.auth-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:8px}
+.btn.light{background:#fff;color:var(--g900)}
+.btn.light:hover:not(:disabled){background:var(--g50)}
+.btn.outline-light{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.btn.outline-light:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.auth-tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.party-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1.5px solid var(--line);background:var(--g50);border-radius:12px;padding:12px 14px;margin:4px 0 14px;text-align:left;transition:border-color .15s,background .15s}
+.party-toggle[aria-pressed="true"]{border-color:var(--g700);background:var(--g100);box-shadow:inset 0 0 0 1px var(--g700)}
+.party-toggle b{display:block;font-size:15px;color:var(--g900)}
+.party-toggle span{display:block;font-size:13px;color:var(--muted)}
+.party-badge{background:var(--lime);color:var(--g900);font-weight:700;font-size:12px;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.my-list{display:grid;gap:10px}
+.my-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  </style>
+</head>
+<body>
+  <div id="app" aria-live="polite">
+    <div class="boot">Загрузка…</div>
+  </div>
+  <script>
+// Настройки сайта. Ключ anon в Supabase публичный по замыслу: данные защищены правилами базы.
+window.APP_CONFIG = {
+  CLUB_NAME: "Теннисные корты",
+  SUPABASE_URL: "https://edmctwpwrbdgiprklmex.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkbWN0d3B3cmJkZ2lwcmtsbWV4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDU4NTQsImV4cCI6MjExMzA4MTg1NH0.7bkQTYRk2a-pVhjUCsBI-rx5sqWuMiGVE5rbYR3-j9E",
+  HOLD_MINUTES: 15
+};
+  </script>
+  <script>
+(function () {
+'use strict';
+
+/* ================= Настройки и утилиты ================= */
+const CFG = window.APP_CONFIG || {};
+const LIVE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+const TZ = 'Europe/Moscow';
+const OPEN_H = 6, CLOSE_H = 24, MAX_SLOTS = 4;
+const PARTY_MULT = 1.5; // +50% для 5–6 человек
+const CANCEL_WINDOW_MS = 24 * 60 * 60 * 1000;
+const AUTH_STORAGE_KEY = 'tc_auth_session_v1';
+const DEMO_USERS_KEY = 'tc_demo_users_v1';
+const DEMO_BOOKINGS_KEY = 'tc_demo_bookings_v1';
+const $app = document.getElementById('app');
+
+const pad = n => String(n).padStart(2, '0');
+const rub = n => new Intl.NumberFormat('ru-RU').format(Math.round(n)) + '\u00a0₽';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DOW = ['вс','пн','вт','ср','чт','пт','сб'];
+const DOW_FULL = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const MON = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const MON_G = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+function nowMsk() {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false });
+  const p = Object.fromEntries(f.formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: parseInt(p.hour, 10) % 24 };
+}
+function addDays(ds, n) {
+  const [y, m, d] = ds.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+}
+const parts = ds => { const [y, m, d] = ds.split('-').map(Number); return { y, m, d, dow: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }; };
+const longDate = ds => { const p = parts(ds); return `${DOW_FULL[p.dow]}, ${p.d} ${MON_G[p.m - 1]}`; };
+const shortDate = ds => { const p = parts(ds); return `${DOW[p.dow]}, ${p.d} ${MON_G[p.m - 1]}`; };
+const hourLabel = h => `${pad(h)}:00–${pad(h + 1)}:00`;
+function rangeLabel(hours) {
+  const hs = [...hours].sort((a, b) => a - b), out = [];
+  let s = hs[0], prev = hs[0];
+  for (let i = 1; i <= hs.length; i++) {
+    if (hs[i] === prev + 1) { prev = hs[i]; continue; }
+    out.push(`${pad(s)}:00–${pad(prev + 1)}:00`);
+    s = hs[i]; prev = hs[i];
+  }
+  return out.join(', ');
+}
+function normPhone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (!d) return { ok: false, value: '' };
+  if (d.length === 11 && (d[0] === '8' || d[0] === '7')) d = '7' + d.slice(1);
+  else if (d.length === 10) d = '7' + d;
+  const ok = d.length >= 10 && d.length <= 15;
+  return { ok, value: '+' + d };
+}
+function fmtPhone(p) {
+  const m = /^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/.exec(p || '');
+  return m ? `+7 ${m[1]} ${m[2]}-${m[3]}-${m[4]}` : (p || '');
+}
+function slotStartMs(dateStr, hour) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return Date.UTC(y, m - 1, d, hour - 3, 0, 0);
+}
+function canCancelBooking(b) {
+  if (!b || b.status === 'cancelled') return false;
+  return (slotStartMs(b.booking_date, b.hour) - Date.now()) >= CANCEL_WINDOW_MS;
+}
+
+const ERR = {
+  slot_taken: 'Один из выбранных слотов только что заняли. Выберите другое время.',
+  slot_past: 'Это время уже прошло. Выберите более позднее.',
+  bad_name: 'Укажите имя (от 2 до 60 символов).',
+  bad_phone: 'Проверьте номер телефона.',
+  bad_date: 'На эту дату бронирование недоступно.',
+  bad_hours: 'Выберите от 1 до 4 слотов.',
+  bad_court: 'Корт не найден.',
+  too_many_pending: 'Слишком много неоплаченных броней на этот номер. Оплатите или подождите несколько минут.',
+  hold_expired: 'Время удержания слота истекло. Выберите время заново.',
+  payment_required: 'Онлайн-оплата пока не подключена. Свяжитесь с клубом для подтверждения брони.',
+  bad_password: 'Неверный пароль.',
+  not_found: 'Бронь не найдена или уже отменена.',
+  cancel_too_late: 'Отменить бронь можно не позже чем за 24 часа до начала.',
+  auth_required: 'Войдите в аккаунт или зарегистрируйтесь.',
+  auth_exists: 'Аккаунт с таким email уже существует.',
+  auth_invalid: 'Неверный email или пароль.',
+  network: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'
+};
+const errText = e => ERR[e && e.code] || (e && e.message) || 'Что-то пошло не так. Попробуйте ещё раз.';
+
+/* ================= Данные: цены ================= */
+const DEMO_COURTS = [
+  { id: 1, name: 'Корт 1', kind: 'big', description: 'Хард, большие забеги' },
+  { id: 2, name: 'Корт 2', kind: 'big', description: 'Хард, большие забеги' },
+  { id: 3, name: 'Корт 3', kind: 'big', description: 'Хард, большие забеги' },
+  { id: 4, name: 'Корт 4', kind: 'big', description: 'Хард, большие забеги' },
+  { id: 5, name: 'Корт 5', kind: 'training', description: 'Хард, тренировочный' }
+];
+const P14 = [[6,7,2400],[7,12,3300],[12,17,3000],[17,22,4200],[22,24,2800]];
+const P5 = [[6,7,1800],[7,12,2500],[12,17,2500],[17,22,3000],[22,24,2300]];
+const W14 = [[6,9,3000],[9,15,4200],[15,22,4000],[22,24,3000]];
+const W5 = [[6,9,2500],[9,15,3000],[15,22,2800],[22,24,2500]];
+const DEMO_RULES = [];
+[1,2,3,4].forEach(c => {
+  P14.forEach(r => DEMO_RULES.push({ court_id: c, hour_from: r[0], hour_to: r[1], price: r[2], is_weekend: false }));
+  W14.forEach(r => DEMO_RULES.push({ court_id: c, hour_from: r[0], hour_to: r[1], price: r[2], is_weekend: true }));
+});
+P5.forEach(r => DEMO_RULES.push({ court_id: 5, hour_from: r[0], hour_to: r[1], price: r[2], is_weekend: false }));
+W5.forEach(r => DEMO_RULES.push({ court_id: 5, hour_from: r[0], hour_to: r[1], price: r[2], is_weekend: true }));
+
+function readSession() {
+  try { return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null'); } catch (e) { return null; }
+}
+function writeSession(s) {
+  try {
+    if (s) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(s));
+    else localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch (e) {}
+}
+
+/* ================= API: Supabase или демо ================= */
+function liveApi() {
+  const root = CFG.SUPABASE_URL.replace(/\/$/, '');
+  const base = root + '/rest/v1';
+  const authBase = root + '/auth/v1';
+  const baseHeaders = { apikey: CFG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + CFG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' };
+
+  function userHeaders() {
+    const sess = S.session;
+    return Object.assign({}, baseHeaders, sess && sess.access_token ? { Authorization: 'Bearer ' + sess.access_token } : {});
+  }
+
+  async function call(url, opts, headers) {
+    let res;
+    try { res = await fetch(url, Object.assign({ headers: headers || baseHeaders }, opts)); }
+    catch (e) { const er = new Error(ERR.network); er.code = 'network'; throw er; }
+    const txt = await res.text();
+    let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!res.ok) {
+      const msg = (data && (data.message || data.msg || data.error_description)) || 'Ошибка сервера';
+      const er = new Error(msg);
+      er.code = (data && data.message) || '';
+      throw er;
+    }
+    return data;
+  }
+
+  const rpc = (fn, args, auth) => call(base + '/rpc/' + fn, { method: 'POST', body: JSON.stringify(args || {}) }, auth ? userHeaders() : baseHeaders);
+
+  return {
+    async catalog() {
+      const [courts, rules, cfg] = await Promise.all([
+        call(base + '/courts?select=*&order=sort_order'),
+        call(base + '/price_rules?select=*'),
+        rpc('get_public_config')
+      ]);
+      return { courts, rules, config: cfg };
+    },
+    async register({ email, password, name, phone, party56 }) {
+      const data = await call(authBase + '/signup', {
+        method: 'POST',
+        body: JSON.stringify({
+          email,
+          password,
+          data: { full_name: name, phone, party_size: party56 ? 6 : 4 }
+        })
+      });
+      const sess = data && data.access_token ? {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        user: data.user
+      } : null;
+      return { session: sess, needsConfirm: !sess, user: data && data.user };
+    },
+    async login({ email, password }) {
+      const data = await call(authBase + '/token?grant_type=password', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+      });
+      return {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        user: data.user
+      };
+    },
+    async updatePartySize(party56) {
+      if (!S.session || !S.session.access_token) return;
+      const user = await call(authBase + '/user', {
+        method: 'PUT',
+        body: JSON.stringify({ data: Object.assign({}, (S.session.user && S.session.user.user_metadata) || {}, { party_size: party56 ? 6 : 4 }) })
+      }, userHeaders());
+      S.session.user = user;
+      writeSession(S.session);
+    },
+    logout() { writeSession(null); },
+    async myBookings() {
+      const rows = await rpc('get_my_bookings', {}, true);
+      return Array.isArray(rows) ? rows : [];
+    },
+    async cancelMyBooking(id) {
+      return rpc('cancel_my_booking', { p_id: id }, true);
+    },
+    async busy(date) {
+      const r = await rpc('get_busy_slots', { p_date: date });
+      return new Set(r.map(x => x.court_id + ':' + x.hour));
+    },
+    create: (b) => rpc('create_booking', {
+      p_court: b.court,
+      p_date: b.date,
+      p_hours: b.hours,
+      p_name: b.name,
+      p_phone: b.phone,
+      p_party_size: b.party56 ? 6 : 4
+    }, !!S.session),
+    pay: (g) => rpc('pay_test', { p_group: g }),
+    release: (g) => rpc('release_booking', { p_group: g }),
+    adminList: (pw, from) => rpc('admin_list_bookings', { p_password: pw, p_from: from || null }),
+    adminCancel: (pw, id) => rpc('admin_cancel_booking', { p_password: pw, p_id: id }),
+    lease: (b) => rpc('create_lease_request', { p_name: b.name, p_email: b.email, p_phone: b.phone, p_type: b.type, p_courts: b.courts, p_days: b.days, p_time: b.time, p_comment: '' }),
+    adminLeases: (pw) => rpc('admin_list_lease_requests', { p_password: pw }),
+    adminLeaseStatus: (pw, id, st) => rpc('admin_set_lease_status', { p_password: pw, p_id: id, p_status: st })
+  };
+}
+
+function demoApi() {
+  const leases = [];
+  let users = [];
+  let store = [];
+  try { users = JSON.parse(localStorage.getItem(DEMO_USERS_KEY) || '[]'); } catch (e) {}
+  try { store = JSON.parse(localStorage.getItem(DEMO_BOOKINGS_KEY) || '[]'); } catch (e) {}
+
+  if (!store.length) {
+    const now = nowMsk();
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let d = 0; d < 6; d++) {
+      const date = addDays(now.date, d);
+      DEMO_COURTS.forEach(c => {
+        for (let h = OPEN_H; h < CLOSE_H; h++) {
+          const w = h >= 17 && h < 22 ? 0.5 : 0.18;
+          if (rnd() < w) store.push({
+            id: 'd' + store.length, group_id: 'g' + store.length, user_id: null,
+            court_id: c.id, booking_date: date, hour: h,
+            customer_name: ['Алексей','Мария','Игорь','Елена','Сергей','Ольга'][Math.floor(rnd() * 6)],
+            phone: '+7916' + String(1000000 + Math.floor(rnd() * 8999999)),
+            price: priceOf(DEMO_RULES, c.id, h, date, false),
+            status: rnd() < 0.85 ? 'paid' : 'pending',
+            created_at: new Date().toISOString(), expires_at: Date.now() + 3600e3
+          });
+        }
+      });
+    }
+  }
+  const saveStore = () => { try { localStorage.setItem(DEMO_BOOKINGS_KEY, JSON.stringify(store)); } catch (e) {} };
+  const saveUsers = () => { try { localStorage.setItem(DEMO_USERS_KEY, JSON.stringify(users)); } catch (e) {} };
+  const live = b => b.status === 'paid' || (b.status === 'pending' && b.expires_at > Date.now());
+  const tick = () => new Promise(r => setTimeout(r, 140));
+  const fail = code => { const e = new Error(ERR[code] || code); e.code = code; return e; };
+
+  return {
+    async catalog() { await tick(); return { courts: DEMO_COURTS, rules: DEMO_RULES, config: { payment_mode: 'test', hold_minutes: CFG.HOLD_MINUTES || 15 } }; },
+    async register({ email, password, name, phone, party56 }) {
+      await tick();
+      const key = email.toLowerCase();
+      if (users.some(u => u.email === key)) throw fail('auth_exists');
+      const user = {
+        id: 'u_' + Date.now(),
+        email: key,
+        password,
+        user_metadata: { full_name: name, phone, party_size: party56 ? 6 : 4 }
+      };
+      users.push(user); saveUsers();
+      return { session: { access_token: 'demo_' + user.id, user }, needsConfirm: false, user };
+    },
+    async login({ email, password }) {
+      await tick();
+      const key = email.toLowerCase();
+      const user = users.find(u => u.email === key && u.password === password);
+      if (!user) throw fail('auth_invalid');
+      return { access_token: 'demo_' + user.id, user };
+    },
+    async updatePartySize(party56) {
+      if (!S.session || !S.session.user) return;
+      const u = users.find(x => x.id === S.session.user.id);
+      if (u) { u.user_metadata.party_size = party56 ? 6 : 4; saveUsers(); }
+      S.session.user.user_metadata.party_size = party56 ? 6 : 4;
+      writeSession(S.session);
+    },
+    logout() { writeSession(null); },
+    async myBookings() {
+      await tick();
+      if (!S.session || !S.session.user) throw fail('auth_required');
+      const uid = S.session.user.id;
+      return store
+        .filter(b => b.user_id === uid)
+        .sort((a, b) => a.booking_date.localeCompare(b.booking_date) || a.hour - b.hour);
+    },
+    async cancelMyBooking(id) {
+      await tick();
+      if (!S.session || !S.session.user) throw fail('auth_required');
+      const r = store.find(x => x.id === id && x.user_id === S.session.user.id);
+      if (!r || r.status === 'cancelled') throw fail('not_found');
+      if (!canCancelBooking(r)) throw fail('cancel_too_late');
+      r.status = 'cancelled';
+      saveStore();
+      return { status: 'cancelled' };
+    },
+    async busy(date) { await tick(); return new Set(store.filter(b => b.booking_date === date && live(b)).map(b => b.court_id + ':' + b.hour)); },
+    async create(b) {
+      await tick();
+      const n = nowMsk();
+      if (b.name.trim().length < 2) throw fail('bad_name');
+      if (b.date < n.date) throw fail('bad_date');
+      const exp = Date.now() + (CFG.HOLD_MINUTES || 15) * 60e3, g = 'g' + Math.random().toString(36).slice(2);
+      for (const h of b.hours) {
+        if (b.date === n.date && h <= n.hour) throw fail('slot_past');
+        if (store.some(x => x.court_id === b.court && x.booking_date === b.date && x.hour === h && live(x))) throw fail('slot_taken');
+      }
+      let total = 0;
+      const uid = S.session && S.session.user ? S.session.user.id : null;
+      b.hours.forEach(h => {
+        const p = priceOf(DEMO_RULES, b.court, h, b.date, b.party56);
+        total += p;
+        store.push({
+          id: 'n' + store.length + '_' + h, group_id: g, user_id: uid,
+          court_id: b.court, booking_date: b.date, hour: h,
+          customer_name: b.name, phone: b.phone, price: p,
+          status: 'pending', created_at: new Date().toISOString(), expires_at: exp
+        });
+      });
+      saveStore();
+      return { group_id: g, total, expires_at: new Date(exp).toISOString() };
+    },
+    async pay(g) { await tick(); const rows = store.filter(x => x.group_id === g && x.status === 'pending' && x.expires_at > Date.now());
+      if (!rows.length) throw fail('hold_expired'); rows.forEach(x => x.status = 'paid'); saveStore(); return { status: 'paid' }; },
+    async release(g) { store.filter(x => x.group_id === g && x.status === 'pending').forEach(x => x.status = 'cancelled'); saveStore(); },
+    async adminList(pw, from) { await tick(); if (pw !== 'demo') throw fail('bad_password');
+      return store.filter(x => x.status !== 'pending' || x.expires_at > Date.now()).filter(x => !from || x.booking_date >= from)
+        .map(x => Object.assign({}, x)).sort((a, b) => a.booking_date.localeCompare(b.booking_date) || a.hour - b.hour || a.court_id - b.court_id); },
+    async lease(b) { await tick(); leases.unshift({ id: 'l' + leases.length, created_at: new Date().toISOString(), full_name: b.name, email: b.email, phone: b.phone, lesson_type: b.type, courts: b.courts, days: b.days, time_wish: b.time, comment: '', status: 'new' }); return { id: 'x' }; },
+    async adminLeases(pw) { await tick(); if (pw !== 'demo') throw fail('bad_password'); return leases.map(x => Object.assign({}, x)); },
+    async adminLeaseStatus(pw, id, st) { await tick(); if (pw !== 'demo') throw fail('bad_password'); const r = leases.find(x => x.id === id); if (r) r.status = st; return { status: st }; },
+    async adminCancel(pw, id) { await tick(); if (pw !== 'demo') throw fail('bad_password');
+      const r = store.find(x => x.id === id && (x.status === 'paid' || x.status === 'pending')); if (!r) throw fail('not_found'); r.status = 'cancelled'; saveStore(); return { status: 'cancelled' }; }
+  };
+}
+
+function isWeekend(ds) { const d = parts(ds).dow; return d === 0 || d === 6; }
+function priceOf(rules, courtId, hour, date, party56) {
+  const we = date ? isWeekend(date) : false;
+  const r = rules.find(x => x.court_id === courtId && !!x.is_weekend === we && hour >= x.hour_from && hour < x.hour_to);
+  const base = r ? r.price : 0;
+  return party56 ? Math.round(base * PARTY_MULT) : base;
+}
+
+const api = LIVE ? liveApi() : demoApi();
+
+/* ================= Состояние ================= */
+const initialSession = readSession();
+const S = {
+  loading: true, loadError: '', courts: [], rules: [], config: { payment_mode: 'test', hold_minutes: 15 },
+  date: nowMsk().date, courtId: null, sel: new Set(), busy: new Set(), busyLoading: false,
+  session: initialSession,
+  party56: !!(initialSession && initialSession.user && initialSession.user.user_metadata && initialSession.user.user_metadata.party_size === 6),
+  myBookings: null, myLoading: false, myError: '',
+  modal: null,
+  today: nowMsk().date, nowHour: nowMsk().hour
+};
+let busyTimer = null, holdTimer = null, busyReq = 0;
+
+const court = id => S.courts.find(c => c.id === id);
+const priceFor = (cid, h) => priceOf(S.rules, cid, h, S.date, S.party56);
+const dayRules = cid => S.rules.filter(r => r.court_id === cid && !!r.is_weekend === isWeekend(S.date));
+function minPrice(cid) { const ps = dayRules(cid).map(r => priceOf(S.rules, cid, r.hour_from, S.date, S.party56)); return ps.length ? Math.min.apply(null, ps) : 0; }
+function maxPrice(cid) { const ps = dayRules(cid).map(r => priceOf(S.rules, cid, r.hour_to - 1, S.date, S.party56)); return ps.length ? Math.max.apply(null, ps) : 0; }
+function isPast(h) { return S.date === S.today && h <= S.nowHour; }
+const selTotal = () => [...S.sel].reduce((s, h) => s + priceFor(S.courtId, h), 0);
+
+function openAuth(mode, pendingAction) {
+  const meta = (S.session && S.session.user && S.session.user.user_metadata) || {};
+  S.modal = {
+    step: 'auth',
+    mode: mode || 'login',
+    email: (S.session && S.session.user && S.session.user.email) || '',
+    password: '',
+    name: meta.full_name || '',
+    phone: meta.phone || '',
+    party56: S.party56,
+    pendingAction: pendingAction || null,
+    errs: {},
+    error: '',
+    busy: false
+  };
+  renderModal();
+}
+
+async function toggleParty56() {
+  S.party56 = !S.party56;
+  if (S.session) {
+    try { await api.updatePartySize(S.party56); } catch (e) {}
+  }
+  renderMain();
+  loadBusy(true);
+}
+
+/* ================= Главная страница ================= */
+const COURT_SVG = `<svg class="lines" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><rect x="120" y="30" width="560" height="240"/><line x1="400" y1="30" x2="400" y2="270"/><line x1="190" y1="30" x2="190" y2="270" opacity=".0"/><rect x="220" y="70" width="360" height="160"/><line x1="220" y1="150" x2="580" y2="150"/></g></svg>`;
+
+function renderMain() {
+  stopHold();
+  const club = esc(CFG.CLUB_NAME || 'Теннисные корты');
+  const userEmail = S.session && S.session.user ? S.session.user.email : '';
+  const authHtml = userEmail
+    ? `<span class="auth-pill">${esc(userEmail)}</span><a class="btn light sm" style="text-decoration:none;display:inline-flex;align-items:center" href="#/my">Мои брони</a><button class="btn outline-light sm" data-act="logout_user">Выйти</button>`
+    : `<button class="btn light sm" data-act="auth_register">Регистрация</button><button class="btn outline-light sm" data-act="auth_login">Войти</button>`;
+
+  $app.innerHTML = `
+  <header class="hero">${COURT_SVG}
+    <div class="hero-in">
+      <div class="top-bar">
+        <div class="brand"><span class="ball"></span>${club}</div>
+        <div class="auth-box">${authHtml}</div>
+      </div>
+      <h1>Забронируйте корт за минуту</h1>
+      <p class="sub">Выберите дату, корт и время. Оплата онлайн, подтверждение сразу.</p>
+      <ul class="facts">
+        <li>5 хардовых кортов</li>
+        <li>Ежедневно 6:00–24:00</li>
+        <li>Отмена за 24 часа</li>
+        <li><button class="link" style="color:#d8e552;padding:0" data-act="toggle_party">${S.party56 ? 'Тариф 5–6 человек (+50%)' : 'Стандартный тариф (до 4 чел.)'}</button></li>
+      </ul>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    ${S.loading ? skeletonMain() : S.loadError ? `<div class="card"><div class="alert err">${esc(S.loadError)}</div><button class="btn" data-act="retry">Повторить</button></div>` : mainBody()}
+  </main>
+  <div class="bar" id="bar"></div>
+  <footer class="foot"><span>${LIVE ? '' : 'Демо-режим: данные хранятся локально в браузере. '}Время указано московское.</span><span><a href="#/my">Мои брони</a> · <a href="#/admin">Администратор</a></span></footer>
+  <div id="modal"></div>`;
+  renderBar(); renderModal();
+}
+
+function skeletonMain() {
+  return `<section class="card"><div class="skeleton" style="height:70px"></div></section><section class="card"><div class="skeleton" style="height:90px"></div></section><section class="card"><div class="slots">${'<div class="skeleton"></div>'.repeat(8)}</div></section>`;
+}
+
+function datesHtml() {
+  const days = []; for (let i = 0; i < 14; i++) days.push(addDays(S.today, i));
+  if (!days.includes(S.date)) days.unshift(S.date);
+  return days.map(d => { const p = parts(d), we = p.dow === 0 || p.dow === 6;
+    return `<button class="date${we ? ' we' : ''}" data-date="${d}" aria-pressed="${d === S.date}" aria-label="${esc(longDate(d))}"><span class="dow">${DOW[p.dow]}</span><span class="dn">${p.d}</span><span class="mo">${d === S.today ? 'сегодня' : MON[p.m - 1]}</span></button>`; }).join('');
+}
+
+function courtsHtml() {
+  return S.courts.map(c => `<button class="court" data-court="${c.id}" aria-pressed="${c.id === S.courtId}">
+    <span class="cn">${esc(c.name)}</span><span class="ck">${esc(c.description)}</span>
+    <span class="tag${c.kind === 'training' ? ' tr' : ''}">${c.kind === 'training' ? 'Тренировочный' : 'Большие забеги'}</span>
+    <span class="cp">${rub(minPrice(c.id))} – ${rub(maxPrice(c.id))} / час${S.party56 ? ' · +50%' : ''}</span></button>`).join('');
+}
+
+function slotsHtml() {
+  if (!S.courtId) return `<div class="empty">Сначала выберите корт, затем появится расписание на ${esc(shortDate(S.date))}.</div>`;
+  if (S.busyLoading && !S.busy.size) return `<div class="slots">${'<div class="skeleton"></div>'.repeat(10)}</div>`;
+  let free = 0, html = '';
+  for (let h = OPEN_H; h < CLOSE_H; h++) {
+    const busy = S.busy.has(S.courtId + ':' + h), past = isPast(h), on = S.sel.has(h), p = priceFor(S.courtId, h);
+    if (past) continue;
+    const dis = busy; if (!dis) free++;
+    const lbl = `${hourLabel(h)}, ${rub(p)}${busy ? ', занято' : ''}`;
+    html += `<button class="slot${busy ? ' busy' : ''}" data-hour="${h}" aria-pressed="${on}" ${dis ? 'disabled' : ''} aria-label="${esc(lbl)}">
+      <span class="t">${pad(h)}:00–${pad(h + 1)}:00</span><span class="p">${busy ? 'занято' : rub(p)}</span></button>`;
+  }
+  const note = free === 0 ? `<div class="empty" style="margin-top:10px">На эту дату свободных слотов на выбранном корте нет. Попробуйте другой корт или дату.</div>` : '';
+  return `<div class="legend"><span><i></i>свободно</span><span><i class="sel"></i>выбрано</span><span><i class="busy"></i>занято</span></div><div class="slots">${html}</div>${note}<p class="note">Можно выбрать до ${MAX_SLOTS} слотов. ${S.party56 ? 'Активен тариф для 5–6 человек (+50%). ' : ''}${isWeekend(S.date) ? 'В субботу и воскресенье действует тариф выходного дня.' : ''}</p>`;
+}
+
+function mainBody() {
+  const c = court(S.courtId);
+  return `
+  <section class="card"><div class="step-h"><span class="step-n">1</span><h2>Дата</h2><span class="aside">${esc(longDate(S.date))}</span></div>
+    <div class="dates" id="dates" role="group" aria-label="Выбор даты">${datesHtml()}</div>
+    <label class="datepick">Другая дата: <input type="date" id="datepick" min="${S.today}" max="${addDays(S.today, 60)}" value="${S.date}"></label>
+  </section>
+  <section class="card"><div class="step-h"><span class="step-n">2</span><h2>Корт</h2><span class="aside">${S.party56 ? '5–6 чел. (+50%)' : 'до 4 чел.'}</span></div>
+    <div class="courts" role="group" aria-label="Выбор корта">${courtsHtml()}</div></section>
+  <section class="card"><div class="step-h"><span class="step-n">3</span><h2>Время</h2>${c ? `<span class="aside">${esc(c.name)}</span>` : ''}</div>
+    <div id="slots">${slotsHtml()}</div></section>
+  <section class="card lease-cta"><div><h2>Долгосрочная аренда</h2><p>Хотите заниматься в одно и то же время каждую неделю? Оставьте заявку, мы свяжемся с вами и подберём корт.</p></div>
+    <button class="btn" data-act="lease">Оставить заявку на долгосрочную аренду корта</button></section>
+  ${infoHtml()}`;
+}
+
+function tbl(head, rows, cls) {
+  return `<div class="tw"><table class="it${cls ? ' ' + cls : ''}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i === r.length - 1 ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function multStr(v) { return S.party56 ? rub(v * PARTY_MULT) : rub(v); }
+function infoHtml() {
+  const tariff = tbl(['Время', 'Корты 1–4', 'Корт 5'], [
+    ['06:00–07:00', multStr(2400), multStr(1800)], ['07:00–12:00', multStr(3300), multStr(2500)], ['12:00–17:00', multStr(3000), multStr(2500)], ['17:00–22:00', multStr(4200), multStr(3000)], ['22:00–24:00', multStr(2800), multStr(2300)]
+  ]);
+  const tariffWe = tbl(['Время', 'Корты 1–4', 'Корт 5'], [
+    ['06:00–09:00', multStr(3000), multStr(2500)], ['09:00–15:00', multStr(4200), multStr(3000)], ['15:00–22:00', multStr(4000), multStr(2800)], ['22:00–24:00', multStr(3000), multStr(2500)]
+  ]);
+  const kids = tbl(['Человек', 'Время', 'Стоимость'], [['1', '1 час (60 мин)', '2 700 ₽'], ['2', '1 час (60 мин)', '4 400 ₽'], ['3', '1 час (60 мин)', '5 500 ₽']]);
+  const adults = tbl(['Человек', 'Время', 'Стоимость'], [['1', '1 час (60 мин)', '3 000 ₽'], ['2', '1 час (60 мин)', '4 500 ₽'], ['3', '1 час (60 мин)', '6 300 ₽']]);
+  return `<section class="card info" id="info"><h2>Правила и цены</h2>
+  <h3>Правила</h3>
+  <ul class="ul"><li>Не допускается присутствие на корте более 6 человек.</li><li>При нахождении на корте 5–6 игроков стоимость площадки увеличивается на 50%.</li><li>Бесплатная отмена бронирования возможна не позже чем за 24 часа до начала игры.</li></ul>
+  <h3>Тарифы на аренду кортов${S.party56 ? ' (5–6 человек, +50%)' : ''}</h3>
+  <p class="cap">Будни (понедельник – пятница)</p>${tariff}
+  <p class="cap">Выходные (суббота и воскресенье)</p>${tariffWe}
+  <h3>Услуги инструкторов по теннису</h3>
+  <p class="cap2">Для несовершеннолетних</p>${kids}
+  <p class="cap2">Для взрослых</p>${adults}
+  </section>`;
+}
+
+function renderBar() {
+  const bar = document.getElementById('bar'); if (!bar) return;
+  if (!S.sel.size || S.loading) { bar.className = 'bar'; bar.innerHTML = ''; return; }
+  const c = court(S.courtId);
+  bar.className = 'bar on';
+  bar.innerHTML = `<div class="bar-in"><div class="bar-t"><b>${esc(c.name)} · ${parts(S.date).d} ${MON[parts(S.date).m - 1]}</b><span>${esc(rangeLabel(S.sel))} · ${S.sel.size} ${plural(S.sel.size, 'час', 'часа', 'часов')}${S.party56 ? ' · 5–6 чел.' : ''}</span></div><div class="bar-sum">${rub(selTotal())}</div><button class="btn" data-act="continue">Продолжить</button></div>`;
+}
+const plural = (n, a, b, c) => { const m = n % 10, k = n % 100; return m === 1 && k !== 11 ? a : (m >= 2 && m <= 4 && (k < 12 || k > 14)) ? b : c; };
+
+function refreshSlots() { const el = document.getElementById('slots'); if (el) el.innerHTML = slotsHtml(); renderBar(); }
+
+async function loadBusy(keepSel) {
+  const req = ++busyReq; S.busyLoading = true;
+  if (!keepSel) S.busy = new Set();
+  refreshSlots();
+  try {
+    const b = await api.busy(S.date);
+    if (req !== busyReq) return;
+    S.busy = b;
+    [...S.sel].forEach(h => { if (S.busy.has(S.courtId + ':' + h) || isPast(h)) S.sel.delete(h); });
+  } catch (e) { if (req === busyReq) toastErr(errText(e)); }
+  if (req === busyReq) { S.busyLoading = false; refreshSlots(); }
+}
+function toastErr(t) { const el = document.getElementById('slots'); if (el) el.insertAdjacentHTML('afterbegin', `<div class="alert err" role="alert">${esc(t)}</div>`); }
+
+function startBusyPolling() {
+  clearInterval(busyTimer);
+  busyTimer = setInterval(async () => {
+    if (location.hash.startsWith('#/admin') || S.modal) return;
+    const t = nowMsk(); S.today = t.date; S.nowHour = t.hour;
+    try { const b = await api.busy(S.date); S.busy = b; [...S.sel].forEach(h => { if (S.busy.has(S.courtId + ':' + h) || isPast(h)) S.sel.delete(h); }); refreshSlots(); } catch (e) {}
+  }, 30000);
+}
+
+/* ================= Модальные окна ================= */
+function summaryHtml(m) {
+  const c = court(m.court);
+  return `<div class="sum"><div class="row"><span>Корт</span><span>${esc(c.name)}</span></div><div class="row"><span>Дата</span><span>${esc(shortDate(m.date))}</span></div>
+  <div class="row"><span>Время</span><span style="text-align:right">${esc(rangeLabel(m.hours))}</span></div>
+  <div class="row"><span>Игроков</span><span>${m.party56 ? '5–6 человек (+50%)' : 'До 4 человек'}</span></div>
+  <div class="row tot"><span>Итого</span><span>${rub(m.total)}</span></div></div>`;
+}
+
+function renderModal() {
+  const host = document.getElementById('modal'); if (!host) return;
+  const m = S.modal;
+  if (!m) { host.innerHTML = ''; document.body.style.overflow = ''; return; }
+  document.body.style.overflow = 'hidden';
+  let body = '';
+
+  if (m.step === 'auth') {
+    const isReg = m.mode === 'register';
+    const e = m.errs || {}, fe = k => e[k] ? `<div class="msg">${esc(e[k])}</div>` : '';
+    body = `<div class="sheet-h"><h2 id="mt">${isReg ? 'Регистрация' : 'Вход'}</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
+    <div class="auth-tabs" role="tablist">
+      <button class="tab" role="tab" data-auth-mode="login" aria-selected="${!isReg}">Вход</button>
+      <button class="tab" role="tab" data-auth-mode="register" aria-selected="${isReg}">Регистрация</button>
+    </div>
+    ${m.error ? `<div class="alert err" role="alert">${esc(m.error)}</div>` : ''}
+    <form id="aform" novalidate>
+      ${isReg ? `<div class="field${e.name ? ' err' : ''}"><label for="aname">Имя</label><input id="aname" type="text" autocomplete="name" value="${esc(m.name || '')}" placeholder="Как к вам обращаться">${fe('name')}</div>
+      <div class="field${e.phone ? ' err' : ''}"><label for="aphone">Телефон</label><input id="aphone" type="tel" autocomplete="tel" value="${esc(m.phone || '')}" placeholder="+7 900 000-00-00">${fe('phone')}</div>` : ''}
+      <div class="field${e.email ? ' err' : ''}"><label for="aemail">Email</label><input id="aemail" type="email" autocomplete="email" value="${esc(m.email || '')}" placeholder="name@example.com">${fe('email')}</div>
+      <div class="field${e.password ? ' err' : ''}"><label for="apassword">Пароль</label><input id="apassword" type="password" autocomplete="${isReg ? 'new-password' : 'current-password'}" value="${esc(m.password || '')}" placeholder="Минимум 6 символов">${fe('password')}</div>
+      ${isReg ? `<button type="button" class="party-toggle" data-act="reg_party" aria-pressed="${m.party56 ? 'true' : 'false'}">
+        <div><b>5–6 человек на корте</b><span>Увеличивает все цены на корт на 50%</span></div>
+        <span class="party-badge">${m.party56 ? '+50% включено' : '+50%'}</span>
+      </button>` : ''}
+      <div class="actions"><button class="btn" type="submit" ${m.busy ? 'disabled' : ''}>${m.busy ? 'Подождите…' : (isReg ? 'Зарегистрироваться' : 'Войти')}</button></div>
+    </form>`;
+  } else if (m.step === 'form') {
+    body = `<div class="sheet-h"><h2 id="mt">Ваши данные</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
+    ${summaryHtml(m)}
+    ${m.error ? `<div class="alert err" role="alert">${esc(m.error)}</div>` : ''}
+    <form id="bform" novalidate>
+      <div class="field${m.errs && m.errs.name ? ' err' : ''}"><label for="fname">Имя</label><input id="fname" type="text" autocomplete="name" maxlength="60" value="${esc(m.name || '')}" placeholder="Как к вам обращаться">${m.errs && m.errs.name ? `<div class="msg">${esc(m.errs.name)}</div>` : ''}</div>
+      <div class="field${m.errs && m.errs.phone ? ' err' : ''}"><label for="fphone">Телефон</label><input id="fphone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(m.phone || '')}" placeholder="+7 900 000-00-00">${m.errs && m.errs.phone ? `<div class="msg">${esc(m.errs.phone)}</div>` : ''}</div>
+      <label class="check"><input type="checkbox" id="fconsent" ${m.consent ? 'checked' : ''}><span>Согласен на обработку персональных данных для оформления брони${m.errs && m.errs.consent ? `<span class="msg" style="display:block">${esc(m.errs.consent)}</span>` : ''}</span></label>
+      <div class="actions"><button class="btn" type="submit" ${m.busy ? 'disabled' : ''}>${m.busy ? 'Бронируем…' : 'Перейти к оплате'}</button></div>
+    </form>`;
+  } else if (m.step === 'pay') {
+    const test = S.config.payment_mode === 'test';
+    body = `<div class="sheet-h"><h2 id="mt">Оплата</h2><button class="x" data-act="cancelpay" aria-label="Отменить бронь">×</button></div>
+    <div class="timer"><span>Слот удерживается за вами</span><b id="timer">--:--</b></div>
+    ${summaryHtml(m)}
+    ${test ? `<div class="alert warn">Тестовый режим: оплата имитируется, деньги не списываются.</div>` : ''}
+    ${m.error ? `<div class="alert err" role="alert">${esc(m.error)}</div>` : ''}
+    <div class="actions"><button class="btn" data-act="pay" ${m.busy ? 'disabled' : ''}>${m.busy ? 'Обработка…' : 'Оплатить ' + rub(m.total)}</button><button class="btn ghost" data-act="cancelpay" ${m.busy ? 'disabled' : ''}>Отменить бронь</button></div>`;
+  } else if (m.step === 'lease') {
+    const e = m.errs || {}, fe = k => e[k] ? `<div class="msg">${esc(e[k])}</div>` : '';
+    const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const opt = (type, name, val, label, on) => `<label class="opt"><input type="${type}" name="${name}" value="${val}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
+    body = `<div class="sheet-h"><h2 id="mt">Заявка на долгосрочную аренду</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
+    <form id="lform" novalidate>
+      <div class="field${e.name ? ' err' : ''}"><label for="lname">ФИО</label><input id="lname" type="text" autocomplete="name" maxlength="100" value="${esc(m.name || '')}" placeholder="Фамилия Имя Отчество">${fe('name')}</div>
+      <div class="field${e.email ? ' err' : ''}"><label for="lemail">Email</label><input id="lemail" type="email" autocomplete="email" maxlength="120" value="${esc(m.email || '')}" placeholder="name@example.com">${fe('email')}</div>
+      <div class="field${e.phone ? ' err' : ''}"><label for="lphone">Телефон</label><input id="lphone" type="tel" autocomplete="tel" value="${esc(m.phone || '')}" placeholder="+7 900 000-00-00">${fe('phone')}</div>
+      <fieldset class="fs${e.type ? ' err' : ''}"><legend>Тип занятия</legend><div class="opts">${opt('radio', 'ltype', 'with_instructor', 'С инструктором', m.type === 'with_instructor')}${opt('radio', 'ltype', 'without_instructor', 'Без инструктора', m.type === 'without_instructor')}</div>${fe('type')}</fieldset>
+      <fieldset class="fs"><legend>Пожелания к номеру корта</legend><div class="opts">${[1, 2, 3, 4, 5].map(i => opt('checkbox', 'lcourt', i, 'Корт ' + i, (m.courts || []).includes(i))).join('')}</div></fieldset>
+      <fieldset class="fs${e.days ? ' err' : ''}"><legend>Желаемые дни недели</legend><div class="opts">${WD.map((d, i) => opt('checkbox', 'lday', i + 1, d, (m.days || []).includes(i + 1))).join('')}</div>${fe('days')}</fieldset>
+      <div class="field${e.time ? ' err' : ''}"><label for="ltime">Желаемое время</label><input id="ltime" type="text" maxlength="200" value="${esc(m.time || '')}" placeholder="Например, 19:00–21:00">${fe('time')}</div>
+      <label class="check"><input type="checkbox" id="lconsent" ${m.consent ? 'checked' : ''}><span>Согласен на обработку персональных данных${e.consent ? `<span class="msg" style="display:block">${esc(e.consent)}</span>` : ''}</span></label>
+      <div class="actions"><button class="btn" type="submit" ${m.busy ? 'disabled' : ''}>${m.busy ? 'Отправляем…' : 'Отправить заявку'}</button></div>
+    </form>`;
+  } else if (m.step === 'lease_done') {
+    body = `<div class="done"><div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2c6a4c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="mt">Заявка отправлена</h2><p>${esc(m.name)}, спасибо. Мы свяжемся с вами по телефону ${esc(fmtPhone(m.phone))} или по email ${esc(m.email)}.</p>
+    <div class="actions"><button class="btn" data-act="close">Готово</button></div></div>`;
+  } else if (m.step === 'expired') {
+    body = `<div class="sheet-h"><h2 id="mt">Время вышло</h2><button class="x" data-act="close" aria-label="Закрыть">×</button></div>
+    <div class="alert warn">Слот не был оплачен вовремя и снова доступен для бронирования.</div><div class="actions"><button class="btn" data-act="close">Выбрать время заново</button></div>`;
+  } else if (m.step === 'done') {
+    body = `<div class="done"><div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2c6a4c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="mt">Бронь подтверждена</h2><p>${esc(m.name)}, ждём вас на корте. Посмотреть и отменить бронь (не позже чем за 24 часа) можно в разделе «Мои брони».</p>${summaryHtml(m)}
+    <div class="actions"><a class="btn" style="text-align:center;text-decoration:none;display:block;padding-top:13px" href="#/my" data-act="close_only">Мои брони</a><button class="btn ghost" data-act="close">Готово</button></div></div>`;
+  }
+  host.innerHTML = `<div class="overlay" data-overlay><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">${body}</div></div>`;
+  if (m.step === 'pay') startHold();
+}
+
+function startHold() {
+  stopHold();
+  const m = S.modal; const end = new Date(m.expires_at).getTime();
+  const tick = () => {
+    const left = Math.max(0, Math.round((end - Date.now()) / 1000)), el = document.getElementById('timer');
+    if (el) el.textContent = `${pad(Math.floor(left / 60))}:${pad(left % 60)}`;
+    if (left <= 0 && S.modal && S.modal.step === 'pay') { stopHold(); S.modal = { step: 'expired' }; S.sel.clear(); renderModal(); loadBusy(); }
+  };
+  tick(); holdTimer = setInterval(tick, 1000);
+}
+function stopHold() { clearInterval(holdTimer); holdTimer = null; }
+
+async function submitAuth() {
+  const m = S.modal; if (!m || m.busy) return;
+  const isReg = m.mode === 'register';
+  m.email = document.getElementById('aemail').value.trim();
+  m.password = document.getElementById('apassword').value;
+  if (isReg) {
+    m.name = document.getElementById('aname').value.trim();
+    m.phone = document.getElementById('aphone').value.trim();
+  }
+  const errs = {};
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email)) errs.email = 'Введите корректный email';
+  if (!m.password || m.password.length < 6) errs.password = 'Пароль не короче 6 символов';
+  if (isReg) {
+    if (m.name.length < 2) errs.name = 'Укажите имя';
+    if (!normPhone(m.phone).ok) errs.phone = 'Введите номер телефона';
+  }
+  m.errs = errs; m.error = '';
+  if (Object.keys(errs).length) { renderModal(); return; }
+
+  m.busy = true; renderModal();
+  try {
+    if (isReg) {
+      const ph = normPhone(m.phone).value;
+      const r = await api.register({ email: m.email, password: m.password, name: m.name, phone: ph, party56: !!m.party56 });
+      S.party56 = !!m.party56;
+      if (r.needsConfirm) {
+        m.busy = false;
+        m.error = 'Письмо с подтверждением отправлено на почту. Подтвердите email и войдите.';
+        m.mode = 'login';
+        renderModal();
+        return;
+      }
+      S.session = r.session;
+      writeSession(S.session);
+    } else {
+      const sess = await api.login({ email: m.email, password: m.password });
+      S.session = sess;
+      writeSession(S.session);
+      const ps = sess.user && sess.user.user_metadata && sess.user.user_metadata.party_size;
+      if (ps === 6 || ps === 4) S.party56 = ps === 6;
+    }
+    const pending = m.pendingAction;
+    S.modal = null;
+    if (location.hash.startsWith('#/my')) await loadMyBookings();
+    else { renderMain(); loadBusy(true); }
+    if (pending === 'book' && S.sel.size) openBookingForm();
+  } catch (e) {
+    m.busy = false; m.error = errText(e); renderModal();
+  }
+}
+
+function openBookingForm() {
+  const meta = (S.session && S.session.user && S.session.user.user_metadata) || {};
+  S.modal = {
+    step: 'form',
+    court: S.courtId,
+    date: S.date,
+    hours: [...S.sel].sort((a, b) => a - b),
+    party56: S.party56,
+    total: selTotal(),
+    name: meta.full_name || '',
+    phone: meta.phone || '',
+    consent: false
+  };
+  renderModal();
+}
+
+async function submitForm() {
+  const m = S.modal; if (m.busy) return;
+  m.name = document.getElementById('fname').value.trim();
+  m.phone = document.getElementById('fphone').value.trim();
+  m.consent = document.getElementById('fconsent').checked;
+  const ph = normPhone(m.phone), errs = {};
+  if (m.name.length < 2) errs.name = 'Укажите имя';
+  if (!ph.ok) errs.phone = 'Введите номер телефона полностью';
+  if (!m.consent) errs.consent = 'Необходимо согласие';
+  m.errs = errs; m.error = '';
+  if (Object.keys(errs).length) { renderModal(); return; }
+  m.busy = true; m.focus = false; renderModal();
+  try {
+    const r = await api.create({ court: m.court, date: m.date, hours: m.hours, name: m.name, phone: ph.value, party56: m.party56 });
+    S.modal = Object.assign({}, m, { step: 'pay', busy: false, error: '', group_id: r.group_id, total: r.total, expires_at: r.expires_at, phone: ph.value });
+    renderModal();
+  } catch (e) {
+    m.busy = false; m.error = errText(e); m.focus = false; renderModal();
+    if (e.code === 'slot_taken' || e.code === 'slot_past') { S.sel.clear(); loadBusy(); }
+  }
+}
+
+async function submitLease() {
+  const m = S.modal; if (m.busy) return;
+  const g = id => document.getElementById(id);
+  m.name = g('lname').value.trim(); m.email = g('lemail').value.trim(); m.phone = g('lphone').value.trim(); m.time = g('ltime').value.trim();
+  const ty = document.querySelector('input[name=ltype]:checked'); m.type = ty ? ty.value : '';
+  m.courts = [...document.querySelectorAll('input[name=lcourt]:checked')].map(x => +x.value);
+  m.days = [...document.querySelectorAll('input[name=lday]:checked')].map(x => +x.value);
+  m.consent = g('lconsent').checked;
+  const ph = normPhone(m.phone), errs = {};
+  if (m.name.length < 2) errs.name = 'Укажите ФИО';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.email)) errs.email = 'Введите корректный email';
+  if (!ph.ok) errs.phone = 'Введите номер телефона полностью';
+  if (!m.type) errs.type = 'Выберите тип занятия';
+  if (!m.days.length) errs.days = 'Выберите хотя бы один день';
+  if (!m.time) errs.time = 'Укажите желаемое время';
+  if (!m.consent) errs.consent = 'Необходимо согласие';
+  m.errs = errs; m.error = '';
+  if (Object.keys(errs).length) { renderModal(); return; }
+  m.busy = true; renderModal();
+  try {
+    await api.lease({ name: m.name, email: m.email, phone: ph.value, type: m.type, courts: m.courts, days: m.days, time: m.time });
+    S.modal = { step: 'lease_done', name: m.name, email: m.email, phone: ph.value }; renderModal();
+  } catch (e) { m.busy = false; m.error = errText(e); renderModal(); }
+}
+
+async function doPay() {
+  const m = S.modal; if (m.busy) return; m.busy = true; m.error = ''; renderModal();
+  try { await api.pay(m.group_id); stopHold(); S.sel.clear(); S.modal = Object.assign({}, m, { step: 'done', busy: false }); renderModal(); loadBusy(); }
+  catch (e) {
+    m.busy = false;
+    if (e.code === 'hold_expired') { stopHold(); S.modal = { step: 'expired' }; S.sel.clear(); renderModal(); loadBusy(); return; }
+    m.error = errText(e); renderModal();
+  }
+}
+
+/* ================= Мои брони ================= */
+async function loadMyBookings() {
+  if (!S.session) { S.myBookings = null; renderMyBookings(); return; }
+  S.myLoading = true; S.myError = ''; renderMyBookings();
+  try { S.myBookings = await api.myBookings(); }
+  catch (e) { S.myError = errText(e); S.myBookings = []; }
+  S.myLoading = false; renderMyBookings();
+}
+
+function renderMyBookings() {
+  stopHold();
+  const cname = id => (S.courts.find(c => c.id === id) || { name: 'Корт ' + id }).name;
+  const statusB = s => ({ paid: ['paid', 'Оплачено'], pending: ['pending', 'Ожидает оплаты'], cancelled: ['cancelled', 'Отменена'] }[s] || ['cancelled', s]);
+
+  if (!S.session) {
+    $app.innerHTML = `<div class="adm"><div class="card login"><h1>Мои брони</h1><p>Войдите или зарегистрируйтесь по email и паролю, чтобы просматривать и отменять свои брони.</p>
+      <div class="actions">
+        <button class="btn" data-act="auth_login">Войти</button>
+        <button class="btn ghost" data-act="auth_register">Регистрация</button>
+        <a class="btn ghost" style="text-align:center;text-decoration:none;display:block;padding-top:13px" href="#/">Назад к бронированию</a>
+      </div></div></div><div id="modal"></div>`;
+    renderModal();
+    return;
+  }
+
+  const list = S.myBookings || [];
+  const cards = list.map(r => {
+    const [cl, tx] = statusB(r.status);
+    const allowed = canCancelBooking(r);
+    return `<div class="bk">
+      <div class="bk-top"><b>${esc(shortDate(r.booking_date))}, ${hourLabel(r.hour)}</b><span class="badge ${cl}">${tx}</span></div>
+      <p>${esc(cname(r.court_id))} · ${rub(r.price)}</p>
+      <div class="my-meta">
+        <span class="note" style="margin:0">${r.status === 'cancelled' ? 'Бронь отменена' : allowed ? 'Доступна отмена (до 24 ч)' : 'Отмена закрыта (меньше 24 ч до начала)'}</span>
+        ${r.status !== 'cancelled' ? `<button class="btn ghost sm" data-my-cancel="${esc(r.id)}" ${allowed ? '' : 'disabled'}>Отменить</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  $app.innerHTML = `<div class="adm">
+    <div class="adm-top">
+      <h1>Мои брони</h1>
+      <span class="note" style="margin:0">${esc(S.session.user.email)}</span>
+      <button class="btn ghost sm" data-act="my_refresh">Обновить</button>
+      <a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="#/">Забронировать</a>
+      <button class="btn ghost sm" data-act="logout_user">Выйти</button>
+    </div>
+    ${S.myError ? `<div class="alert err" role="alert">${esc(S.myError)}</div>` : ''}
+    ${S.myLoading ? `<div class="skeleton" style="height:120px"></div>` : (list.length ? `<div class="my-list">${cards}</div>` : `<div class="empty">У вас пока нет броней.</div>`)}
+  </div><div id="modal"></div>`;
+  renderModal();
+}
+
+/* ================= Админ-страница ================= */
+const A = { tab: 'book', leases: [], pw: '', rows: null, status: 'all', q: '', from: '', showPast: false, error: '', busy: false, confirm: null, loginErr: '' };
+
+function renderAdmin() {
+  stopHold();
+  document.body.style.overflow = '';
+  if (A.rows === null) {
+    $app.innerHTML = `<div class="adm"><div class="card login"><h1>Вход для администратора</h1><p>Введите пароль, чтобы увидеть все брони и отменять их.</p>
+    <form id="alogin"><div class="field${A.loginErr ? ' err' : ''}"><label for="apw">Пароль</label><input id="apw" type="password" autocomplete="current-password" autofocus>${A.loginErr ? `<div class="msg">${esc(A.loginErr)}</div>` : ''}</div>
+    <div class="actions"><button class="btn" type="submit" ${A.busy ? 'disabled' : ''}>${A.busy ? 'Проверяем…' : 'Войти'}</button><a class="btn ghost" style="text-align:center;text-decoration:none;display:block;padding-top:13px" href="#/">Назад к бронированию</a></div>
+    ${LIVE ? '' : '<p class="note">Демо-режим: пароль demo</p>'}</form></div></div>`;
+    return;
+  }
+  const today = nowMsk().date;
+  const list = A.rows.filter(r => (A.showPast || r.booking_date >= today) && (A.status === 'all' || r.status === A.status) &&
+    (!A.from || r.booking_date === A.from) && (!A.q || (r.customer_name + ' ' + r.phone).toLowerCase().includes(A.q.toLowerCase())));
+  const active = A.rows.filter(r => r.status === 'paid' && (A.showPast || r.booking_date >= today));
+  const sum = active.reduce((s, r) => s + r.price, 0);
+  const cname = id => (S.courts.find(c => c.id === id) || { name: 'Корт ' + id }).name;
+  const statusB = s => ({ paid: ['paid', 'Оплачено'], pending: ['pending', 'Ожидает оплаты'], cancelled: ['cancelled', 'Отменена'] }[s] || ['cancelled', s]);
+  const rowTable = r => { const [cl, tx] = statusB(r.status); return `<tr><td>${esc(shortDate(r.booking_date))}</td><td>${hourLabel(r.hour)}</td><td>${esc(cname(r.court_id))}</td><td>${esc(r.customer_name)}</td><td><a href="tel:${esc(r.phone)}">${esc(fmtPhone(r.phone))}</a></td><td class="num">${rub(r.price)}</td><td><span class="badge ${cl}">${tx}</span></td><td>${r.status === 'cancelled' ? '' : `<button class="btn ghost sm" data-cancel="${esc(r.id)}">Отменить</button>`}</td></tr>`; };
+  const rowCard = r => { const [cl, tx] = statusB(r.status); return `<div class="bk"><div class="bk-top"><b>${esc(shortDate(r.booking_date))}, ${hourLabel(r.hour)}</b><span class="badge ${cl}">${tx}</span></div>
+    <p>${esc(cname(r.court_id))} · ${rub(r.price)}</p><p>${esc(r.customer_name)} · <a href="tel:${esc(r.phone)}">${esc(fmtPhone(r.phone))}</a></p>
+    ${r.status === 'cancelled' ? '' : `<div class="bk-act"><span></span><button class="btn ghost sm" data-cancel="${esc(r.id)}">Отменить</button></div>`}</div>`; };
+  const newLeases = (A.leases || []).filter(x => x.status === 'new').length;
+  const chip = (v, t) => `<button class="chip" data-status="${v}" aria-pressed="${A.status === v}">${t}</button>`;
+  $app.innerHTML = `<div class="adm">
+    <div class="adm-top"><h1>Брони</h1><button class="btn ghost sm" data-act="refresh">Обновить</button><a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="#/">На сайт</a><button class="btn ghost sm" data-act="logout">Выйти</button></div>
+    ${A.error ? `<div class="alert err" role="alert">${esc(A.error)}</div>` : ''}
+    <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="book" aria-selected="${A.tab !== 'lease'}">Брони</button><button class="tab" role="tab" data-tab="lease" aria-selected="${A.tab === 'lease'}">Заявки на аренду${newLeases ? `<span class="cnt">${newLeases}</span>` : ''}</button></div>
+    ${A.tab === 'lease' ? leasesHtml() : `<div class="stats"><div class="stat"><span>Оплаченных броней</span><b>${active.length}</b></div><div class="stat"><span>Сумма оплаченных</span><b>${rub(sum)}</b></div><div class="stat"><span>Показано записей</span><b>${list.length}</b></div></div>
+    <div class="filters"><div class="chips" role="group" aria-label="Статус">${chip('all', 'Все')}${chip('paid', 'Оплачены')}${chip('pending', 'Ждут оплаты')}${chip('cancelled', 'Отменены')}</div>
+      <input type="search" id="aq" placeholder="Поиск по имени или телефону" value="${esc(A.q)}" aria-label="Поиск">
+      <input type="date" id="afrom" value="${esc(A.from)}" aria-label="Дата">
+      <label style="font-size:14px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="apast" ${A.showPast ? 'checked' : ''} style="width:18px;height:18px;accent-color:#2c6a4c"> прошедшие</label></div>
+    ${list.length ? `<table class="tbl"><thead><tr><th>Дата</th><th>Время</th><th>Корт</th><th>Клиент</th><th>Телефон</th><th class="num">Сумма</th><th>Статус</th><th></th></tr></thead><tbody>${list.map(rowTable).join('')}</tbody></table><div class="cards">${list.map(rowCard).join('')}</div>`
+      : `<div class="empty">Броней по выбранным условиям нет.</div>`}`}
+  </div>${A.confirm ? confirmHtml(A.confirm, cname) : ''}`;
+}
+function leasesHtml() {
+  const WD = ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  const L = A.leases || [];
+  if (!L.length) return `<div class="empty">Заявок на долгосрочную аренду пока нет.</div>`;
+  return `<div class="leases">${L.map(r => {
+    const fresh = r.status === 'new', d = new Date(r.created_at);
+    const when = new Intl.DateTimeFormat('ru-RU', { timeZone: TZ, day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(d);
+    return `<div class="bk lease"><div class="bk-top"><b>${esc(r.full_name)}</b><span class="badge ${fresh ? 'pending' : 'paid'}">${fresh ? 'Новая' : 'Обработана'}</span></div>
+    <p><a href="tel:${esc(r.phone)}">${esc(fmtPhone(r.phone))}</a> · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a></p>
+    <p>${r.lesson_type === 'with_instructor' ? 'С инструктором' : 'Без инструктора'} · ${(r.courts && r.courts.length) ? 'корт: ' + r.courts.join(', ') : 'корт любой'}</p>
+    <p>Дни: ${(r.days || []).slice().sort((a, b) => a - b).map(i => WD[i]).join(', ')} · время: ${esc(r.time_wish)}</p>
+    <div class="bk-act"><span class="note" style="margin:0">${esc(when)}</span><button class="btn ghost sm" data-lease="${esc(r.id)}|${fresh ? 'processed' : 'new'}">${fresh ? 'Отметить обработанной' : 'Вернуть в новые'}</button></div></div>`;
+  }).join('')}</div>`;
+}
+function confirmHtml(id, cname) {
+  const r = A.rows.find(x => x.id === id); if (!r) return '';
+  return `<div class="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ct"><div class="sheet-h"><h2 id="ct">Отменить бронь?</h2><button class="x" data-act="noconfirm" aria-label="Закрыть">×</button></div>
+  <div class="sum"><div class="row"><span>Клиент</span><span>${esc(r.customer_name)}</span></div><div class="row"><span>Корт</span><span>${esc(cname(r.court_id))}</span></div><div class="row"><span>Когда</span><span>${esc(shortDate(r.booking_date))}, ${hourLabel(r.hour)}</span></div><div class="row"><span>Сумма</span><span>${rub(r.price)}</span></div></div>
+  ${r.status === 'paid' ? '<div class="alert warn">Бронь оплачена. Возврат денег клиенту нужно оформить отдельно.</div>' : ''}
+  <div class="actions"><button class="btn danger" data-act="doconfirm" ${A.busy ? 'disabled' : ''}>${A.busy ? 'Отменяем…' : 'Да, отменить бронь'}</button><button class="btn ghost" data-act="noconfirm">Не отменять</button></div></div></div>`;
+}
+async function adminLoad() {
+  A.busy = true; A.error = '';
+  try { A.rows = await api.adminList(A.pw, addDays(nowMsk().date, -60)); A.loginErr = ''; try { A.leases = await api.adminLeases(A.pw); } catch (e2) { A.leases = []; } }
+  catch (e) { if (A.rows === null) { A.loginErr = errText(e); A.pw = ''; } else A.error = errText(e); }
+  A.busy = false; renderAdmin();
+}
+
+/* ================= События ================= */
+document.addEventListener('click', async (ev) => {
+  const t = ev.target.closest('[data-date],[data-court],[data-hour],[data-act],[data-status],[data-cancel],[data-overlay],[data-tab],[data-lease],[data-auth-mode],[data-my-cancel]'); if (!t) return;
+  if (t.hasAttribute('data-overlay')) { if (ev.target === t && S.modal && ['form','lease','auth'].includes(S.modal.step)) { S.modal = null; renderModal(); } return; }
+  if (t.dataset.authMode && S.modal && S.modal.step === 'auth') { S.modal.mode = t.dataset.authMode; S.modal.errs = {}; S.modal.error = ''; renderModal(); return; }
+  if (t.dataset.myCancel) {
+    const id = t.dataset.myCancel;
+    const item = (S.myBookings || []).find(x => x.id === id);
+    if (!canCancelBooking(item)) { S.myError = ERR.cancel_too_late; renderMyBookings(); return; }
+    try { await api.cancelMyBooking(id); await loadMyBookings(); }
+    catch (e) { S.myError = errText(e); renderMyBookings(); }
+    return;
+  }
+  if (t.dataset.date) { S.date = t.dataset.date; S.sel.clear(); renderMain(); loadBusy(); return; }
+  if (t.dataset.court) { S.courtId = +t.dataset.court; S.sel.clear(); document.querySelectorAll('.court').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.court === S.courtId)));
+    const h = document.querySelectorAll('.step-h')[2]; if (h) { const a = h.querySelector('.aside'); const nm = esc(court(S.courtId).name); if (a) a.textContent = court(S.courtId).name; else h.insertAdjacentHTML('beforeend', `<span class="aside">${nm}</span>`); }
+    loadBusy(); return; }
+  if (t.dataset.hour) { const h = +t.dataset.hour;
+    if (S.sel.has(h)) S.sel.delete(h); else if (S.sel.size >= MAX_SLOTS) { toastErr(`Можно выбрать не больше ${MAX_SLOTS} слотов за раз.`); setTimeout(refreshSlots, 2200); return; } else S.sel.add(h);
+    t.setAttribute('aria-pressed', String(S.sel.has(h))); renderBar(); return; }
+  if (t.dataset.tab) { A.tab = t.dataset.tab; renderAdmin(); return; }
+  if (t.dataset.lease) { const [id, st] = t.dataset.lease.split('|'); A.busy = true; try { await api.adminLeaseStatus(A.pw, id, st); const r = A.leases.find(x => x.id === id); if (r) r.status = st; } catch (e) { A.error = errText(e); } A.busy = false; renderAdmin(); return; }
+  if (t.dataset.status) { A.status = t.dataset.status; renderAdmin(); return; }
+  if (t.dataset.cancel) { A.confirm = t.dataset.cancel; renderAdmin(); return; }
+  const act = t.dataset.act;
+  if (act === 'retry') init();
+  else if (act === 'auth_login') openAuth('login');
+  else if (act === 'auth_register') openAuth('register');
+  else if (act === 'logout_user') { api.logout(); S.session = null; S.party56 = false; S.myBookings = null; route(); }
+  else if (act === 'toggle_party') toggleParty56();
+  else if (act === 'reg_party' && S.modal && S.modal.step === 'auth') { S.modal.party56 = !S.modal.party56; renderModal(); }
+  else if (act === 'my_refresh') loadMyBookings();
+  else if (act === 'continue') {
+    if (!S.session) { openAuth('login', 'book'); return; }
+    openBookingForm();
+  }
+  else if (act === 'lease') { S.modal = { step: 'lease', name: '', email: '', phone: '', type: '', courts: [], days: [], time: '', consent: false }; renderModal(); }
+  else if (act === 'close_only') { S.modal = null; document.body.style.overflow = ''; }
+  else if (act === 'close') { S.modal = null; renderModal(); if (!location.hash.startsWith('#/my')) loadBusy(); }
+  else if (act === 'cancelpay') { const m = S.modal; if (m && !m.busy) { stopHold(); try { await api.release(m.group_id); } catch (e) {} S.modal = null; S.sel.clear(); renderModal(); loadBusy(); } }
+  else if (act === 'pay') doPay();
+  else if (act === 'logout') { A.pw = ''; A.rows = null; A.leases = []; A.tab = 'book'; A.confirm = null; renderAdmin(); }
+  else if (act === 'refresh') adminLoad();
+  else if (act === 'noconfirm') { A.confirm = null; renderAdmin(); }
+  else if (act === 'doconfirm') { A.busy = true; renderAdmin(); try { await api.adminCancel(A.pw, A.confirm); A.confirm = null; A.busy = false; await adminLoad(); } catch (e) { A.busy = false; A.confirm = null; A.error = errText(e); renderAdmin(); } }
+});
+document.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  if (ev.target.id === 'aform') submitAuth();
+  if (ev.target.id === 'bform') submitForm();
+  if (ev.target.id === 'lform') submitLease();
+  if (ev.target.id === 'alogin') { const v = document.getElementById('apw').value; if (!v) return; A.pw = v; adminLoad(); }
+});
+document.addEventListener('change', (ev) => {
+  const id = ev.target.id;
+  if (id === 'datepick') { const v = ev.target.value; if (v && v >= S.today && v <= addDays(S.today, 60)) { S.date = v; S.sel.clear(); renderMain(); loadBusy(); } }
+  if (id === 'afrom') { A.from = ev.target.value; renderAdmin(); }
+  if (id === 'apast') { A.showPast = ev.target.checked; renderAdmin(); }
+});
+document.addEventListener('input', (ev) => {
+  if (ev.target.id === 'aq') { A.q = ev.target.value; const pos = ev.target.selectionStart; renderAdmin(); const el = document.getElementById('aq'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') {
+    if (A.confirm) { A.confirm = null; renderAdmin(); }
+    else if (S.modal && ['form','lease','lease_done','done','expired','auth'].includes(S.modal.step)) { S.modal = null; renderModal(); }
+  }
+});
+
+/* ================= Запуск ================= */
+function route() {
+  if (location.hash.startsWith('#/admin')) renderAdmin();
+  else if (location.hash.startsWith('#/my')) { renderMyBookings(); if (S.session && S.myBookings === null) loadMyBookings(); }
+  else renderMain();
+}
+window.addEventListener('hashchange', route);
+
+async function init() {
+  S.loading = true; S.loadError = ''; route();
+  try {
+    const c = await api.catalog();
+    S.courts = c.courts; S.rules = c.rules; S.config = c.config || S.config;
+    S.loading = false;
+  } catch (e) { S.loading = false; S.loadError = errText(e); }
+  route();
+  if (!S.loadError) { startBusyPolling(); }
+}
+init();
+})();
+  </script>
+</body>
+</html>
